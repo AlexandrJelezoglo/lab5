@@ -13,10 +13,8 @@ public class SystemMonitor extends JFrame {
     private OperatingSystemMXBean osBean;
     
     public SystemMonitor() {
-        // Initialize OS bean
         osBean = ManagementFactory.getPlatformMXBean(OperatingSystemMXBean.class);
         
-        // Setup window
         setTitle("System Monitor");
         setSize(450, 300);
         setResizable(false);
@@ -24,7 +22,6 @@ public class SystemMonitor extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
         
-        // Stats display panel
         JPanel statsPanel = new JPanel();
         statsPanel.setLayout(new GridBagLayout());
         statsPanel.setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));
@@ -36,7 +33,6 @@ public class SystemMonitor extends JFrame {
         
         add(statsPanel, BorderLayout.CENTER);
         
-        // Stop & Exit button
         JButton exitButton = new JButton("Stop & Exit");
         exitButton.setFont(new Font("Arial", Font.BOLD, 14));
         exitButton.addActionListener(e -> {
@@ -49,10 +45,8 @@ public class SystemMonitor extends JFrame {
         buttonPanel.add(exitButton);
         add(buttonPanel, BorderLayout.SOUTH);
         
-        // Update stats immediately
         updateStats();
         
-        // Setup timer to update every 5 seconds (5000 milliseconds)
         updateTimer = new Timer(5000, e -> updateStats());
         updateTimer.start();
     }
@@ -61,7 +55,6 @@ public class SystemMonitor extends JFrame {
         try {
             double cpuLoad = osBean.getSystemCpuLoad() * 100;
             
-            // Handle negative CPU load (unavailable)
             if (cpuLoad < 0) {
                 cpuLoad = 0.0;
             }
@@ -95,7 +88,6 @@ public class SystemMonitor extends JFrame {
                 .toURI())
                 .getAbsolutePath();
             
-            // Windows registry command
             String command = String.format(
                 "reg add HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run " +
                 "/v SystemMonitor /t REG_SZ /d \"javaw -jar \\\"%s\\\"\" /f",
@@ -118,7 +110,6 @@ public class SystemMonitor extends JFrame {
     }
     
     public static void main(String[] args) {
-        // Check if this is first run
         if (!FIRST_RUN_FILE.exists()) {
             System.out.println("First run detected. Adding to autostart...");
             addToAutostart();
@@ -134,7 +125,6 @@ public class SystemMonitor extends JFrame {
             System.out.println("Already configured for autostart.");
         }
         
-        // Launch GUI on Event Dispatch Thread
         SwingUtilities.invokeLater(() -> {
             SystemMonitor monitor = new SystemMonitor();
             monitor.setVisible(true);
